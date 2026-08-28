@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nexus Shop & Account Portal — Playwright Automation Target</title>
+  <meta name="description" content="A modern sample website precisely matched with the user's Playwright POM test automation suite.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="app-body">
+  <div class="layout-container">
+    <!-- Top Global Navbar -->
+    <header class="navbar">
+      <div class="brand" onclick="navigateTo('timeline')">
+        <div class="brand-badge">⚡</div>
+        <div class="brand-title">Nexus<span>Shop</span></div>
+      </div>
+
+      <!-- Quick Nav matched with Playwright POM -->
+      <nav class="nav-links">
+        <button class="nav-btn active" id="timelineNavBtn" onclick="navigateTo('timeline')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+          Timeline
+        </button>
+        <!-- POM selector: #mypage and text="My Page" -->
+        <button class="nav-btn" id="mypage" onclick="navigateTo('mypage')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          My Page
+        </button>
+      </nav>
+
+      <div class="nav-controls">
+        <button class="btn btn-outline btn-hud" onclick="toggleTestInspector()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          POM Inspector
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Application Container -->
+    <main class="main-wrapper">
+
+      <!-- ============================================== -->
+      <!-- VIEW 1: TIMELINE / PRODUCTS                    -->
+      <!-- ============================================== -->
+      <section id="view-timeline" class="view-panel active">
+        <div class="page-heading-row">
+          <div>
+            <!-- POM Selector: #timeLineHeader and h1.timeline-header -->
+            <h1 id="timeLineHeader" class="page-title timeline-header">My Timeline</h1>
+            <p class="page-subtitle">Discover latest products, gadgets, and computing devices.</p>
+          </div>
+          
+          <div class="search-wrapper">
+            <!-- POM Selector: input[type="search"], input[placeholder*="Search"] and #search -->
+            <input type="search" id="search" class="input-search" placeholder="Search for items (e.g. MacBook)..." oninput="handleSearch(this.value)" onkeydown="handleSearchKey(event)">
+          </div>
+        </div>
+
+        <!-- Products Grid with POM Selector: #items, .item-title, h2.title -->
+        <div class="items-grid" id="itemsContainer">
+          <!-- Item 0 -->
+          <div class="item-card item" id="items" onclick="openItemDetails(0)">
+            <div class="item-icon">🎧</div>
+            <div class="item-content">
+              <span class="item-category">Audio</span>
+              <h3 class="item-name item-title title">Sony WH-1000XM5 Wireless Headphones</h3>
+              <p class="item-desc">Industry-leading noise canceling wireless over-ear headphones.</p>
+              <div class="item-foot">
+                <span class="item-price">$399.00</span>
+                <span class="view-link">View Details &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 1 -->
+          <div class="item-card item" id="items" onclick="openItemDetails(1)">
+            <div class="item-icon">📱</div>
+            <div class="item-content">
+              <span class="item-category">Phones</span>
+              <h3 class="item-name item-title title">Google Pixel 9 Pro 256GB</h3>
+              <p class="item-desc">Advanced Gemini AI built-in with triple rear camera system.</p>
+              <div class="item-foot">
+                <span class="item-price">$999.00</span>
+                <span class="view-link">View Details &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 2 (MacBook Pro) -->
+          <div class="item-card item" id="items" onclick="openItemDetails(2)">
+            <div class="item-icon">💻</div>
+            <div class="item-content">
+              <span class="item-category">Laptops</span>
+              <h3 class="item-name item-title title">Apple MacBook Pro 16" M3 Max</h3>
+              <p class="item-desc">Liquid Retina XDR display, 36GB Unified Memory, 1TB SSD storage.</p>
+              <div class="item-foot">
+                <span class="item-price">$2,499.00</span>
+                <span class="view-link">View Details &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="item-card item" id="items" onclick="openItemDetails(3)">
+            <div class="item-icon">⌚</div>
+            <div class="item-content">
+              <span class="item-category">Wearables</span>
+              <h3 class="item-name item-title title">Apple Watch Ultra 2</h3>
+              <p class="item-desc">Rugged titanium case with precision dual-frequency GPS.</p>
+              <div class="item-foot">
+                <span class="item-price">$799.00</span>
+                <span class="view-link">View Details &rarr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Item Details Drawer / Modal -->
+        <div id="itemDetailsModal" class="modal-backdrop hidden">
+          <div class="modal-box">
+            <div class="modal-head">
+              <span class="badge-tag">Product Details</span>
+              <button class="close-x" onclick="closeItemDetails()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="detail-icon" id="detailIcon">💻</div>
+              <!-- POM Selector: #itemTitle, .item-title, h2.title -->
+              <h2 id="itemTitle" class="item-detail-title item-title title">Apple MacBook Pro 16" M3 Max</h2>
+              <p id="detailDesc" class="item-detail-desc">
+                High-performance laptop featuring Apple Silicon M3 Max processor, ideal for software engineering and automated browser test workflows.
+              </p>
+              <div class="detail-specs">
+                <div><span>CPU:</span> 14-core</div>
+                <div><span>RAM:</span> 36GB</div>
+                <div><span>Storage:</span> 1TB SSD</div>
+              </div>
+            </div>
+            <div class="modal-foot">
+              <div class="price-tag" id="detailPrice">$2,499.00</div>
+              <!-- POM Selector: #purchaseBtn -->
+              <button id="purchaseBtn" class="btn btn-primary" onclick="confirmPurchase()">
+                Purchase Now
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 2: MY PAGE                                -->
+      <!-- ============================================== -->
+      <section id="view-mypage" class="view-panel">
+        <div class="page-heading">
+          <!-- POM Selector: #mypageHeader and .mypage-header -->
+          <h1 id="mypageHeader" class="page-title mypage-header">My Page</h1>
+          <p class="page-subtitle">Manage your account profile, orders, and shipping preferences.</p>
+        </div>
+
+        <div class="profile-card-grid">
+          <div class="profile-card user-summary">
+            <div class="avatar">👨‍💻</div>
+            <div class="avatar-info">
+              <h2>Shawon Rahman</h2>
+              <p>QA Automation Architect</p>
+              <span class="status-pill active">Verified Account</span>
+            </div>
+          </div>
+
+          <div class="profile-card actions-card">
+            <h3>Account Settings</h3>
+            <p>Access your personal contact info, saved addresses, and preferences.</p>
+            
+            <div class="nav-action-stack">
+              <!-- POM Selector: #personalInfo and text="Personal Information" -->
+              <button id="personalInfo" class="btn btn-primary action-nav-btn" onclick="navigateTo('personal-info')">
+                <span>Personal Information</span>
+                <span class="arrow">&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 3: PERSONAL INFO                          -->
+      <!-- ============================================== -->
+      <section id="view-personal-info" class="view-panel">
+        <div class="page-heading">
+          <!-- POM Selector: #PersonalInfoHeader and .personal-info-header -->
+          <h1 id="PersonalInfoHeader" class="page-title personal-info-header">My Personal Info</h1>
+          <p class="page-subtitle">View and configure your personal profile details.</p>
+        </div>
+
+        <div class="content-card max-600">
+          <div class="info-row">
+            <label>Full Name</label>
+            <div class="info-val">Shawon Rahman</div>
+          </div>
+          <div class="info-row">
+            <label>Email Address</label>
+            <div class="info-val">shawon@playwright-qa.com</div>
+          </div>
+          <div class="info-row">
+            <label>Phone</label>
+            <div class="info-val">+1 (555) 019-2834</div>
+          </div>
+
+          <div class="card-separator"></div>
+
+          <!-- POM Selector: text="Shipping Address" and #shippingAddressBtnNav -->
+          <button id="shippingAddressBtnNav" class="btn btn-primary btn-block" onclick="navigateTo('shipping-address')">
+            Shipping Address &rarr;
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================================================== -->
+      <!-- VIEW 4: SHIPPING ADDRESS                             -->
+      <!-- ==================================================== -->
+      <section id="view-shipping-address" class="view-panel">
+        <div class="page-heading-row">
+          <div>
+            <!-- POM Selector: #shippingAddressHeader and .addresses-header -->
+            <h1 id="shippingAddressHeader" class="page-title addresses-header">Addresses</h1>
+            <p class="page-subtitle">Your saved shipping and delivery addresses.</p>
+          </div>
+
+          <!-- POM Selector: text="Add Shipping", #btn-shippingAddress -->
+          <button id="btn-shippingAddress" class="btn btn-primary" onclick="navigateTo('add-address')">
+            Add Shipping
+          </button>
+        </div>
+
+        <!-- Addresses List Container (Cards with class="address-item" and id="shippingAddress") -->
+        <div class="address-grid" id="shippingAddressList">
+          <!-- Sample existing address -->
+          <div class="address-card address-item" id="shippingAddress">
+            <div class="address-badge">Default Delivery</div>
+            <div class="address-text">
+              <strong>Alex Mercer</strong><br>
+              742 Evergreen Terrace<br>
+              Springfield, OR 97477
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================== -->
+      <!-- VIEW 5: ADD ADDRESS                            -->
+      <!-- ============================================== -->
+      <section id="view-add-address" class="view-panel">
+        <div class="page-heading">
+          <!-- POM Selector: #formHeader and .form-header -->
+          <h2 id="formHeader" class="page-title form-header">Add Details</h2>
+          <p class="page-subtitle">Enter your delivery address details below.</p>
+        </div>
+
+        <div class="content-card max-600">
+          <div class="addresses-header" style="display:none;">Addresses</div>
+
+          <form id="addressForm" onsubmit="submitNewAddress(event)">
+            <div class="form-group">
+              <label for="firstName">First Name</label>
+              <!-- POM Selector: input[name="firstname"] and #firstName -->
+              <input type="text" id="firstName" name="firstname" class="form-control" placeholder="e.g. test" required>
+            </div>
+
+            <div class="form-group">
+              <label for="lastName">Last Name</label>
+              <!-- POM Selector: input[name="lastname"] and #lastName -->
+              <input type="text" id="lastName" name="lastname" class="form-control" placeholder="e.g. lastname" required>
+            </div>
+
+            <div class="form-group">
+              <label for="address">Street & Address Details</label>
+              <!-- POM Selector: textarea[name="address"], #address -->
+              <textarea id="address" name="address" class="form-control" rows="3" placeholder="e.g. address details, 123 Tech Blvd" required></textarea>
+            </div>
+
+            <!-- POM Selector: button:has-text("Save") and #submit -->
+            <button type="submit" id="submit" class="btn btn-primary btn-block">
+              Save Address
+            </button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Interactive POM Inspector HUD -->
+    <aside id="pomInspectorDrawer" class="pom-drawer hidden">
+      <div class="pom-drawer-head">
+        <h3>🔍 Active POM Inspector</h3>
+        <button class="close-x" onclick="toggleTestInspector()">&times;</button>
+      </div>
+      <div class="pom-drawer-body">
+        <div class="inspector-item">
+          <span class="label">Current Route:</span>
+          <code id="inspectorRoute">/timeline</code>
+        </div>
+        <div class="inspector-item">
+          <span class="label">Active Page Object:</span>
+          <code id="inspectorPOMClass" class="highlight-code">TimeLine / ItemDetails</code>
+        </div>
+        <div class="inspector-item">
+          <span class="label">Matched Page Selectors:</span>
+          <pre id="inspectorSelectors" class="selectors-box">h1.timeline-header
+input[type="search"]
+.item-title, h2.title
+text=My Page
+.mypage-header
+text=Personal Information
+.personal-info-header
+text=Shipping Address
+.addresses-header
+text=Add Shipping
+.address-item
+.form-header
+input[name="firstname"]
+input[name="lastname"]
+textarea[name="address"]
+button:has-text("Save")</pre>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Toast Notification Hub -->
+    <div id="toastNotification" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

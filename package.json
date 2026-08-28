@@ -1,0 +1,22 @@
+{
+  "name": "playwright_pom",
+  "version": "1.0.0",
+  "description": "This repo contain playwright pom implementation",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --base-url http://localhost:3000"
+  },
+  "jest": {
+    "testPathIgnorePatterns": [
+      "/tests/"
+    ]
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "jest": "^30.5.0",
+    "playwright": "^1.11.1"
+  }
+}
