@@ -1,22 +1,30 @@
 {
   "name": "playwright_pom",
   "version": "1.0.0",
-  "description": "This repo contain playwright pom implementation",
-  "main": "index.js",
+  "description": "Playwright Page Object Model (POM) test automation suite structured with 3-layer ISTQB TAF architecture in JavaScript",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
-    "test": "playwright test --base-url http://localhost:3000"
+    "start:app": "node sample-automation-website/server.js",
+    "lint:syntax": "node scripts/check-syntax.js",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
   },
-  "jest": {
-    "testPathIgnorePatterns": [
-      "/tests/"
-    ]
-  },
-  "keywords": [],
+  "keywords": [
+    "playwright",
+    "pom",
+    "page-object-model",
+    "istqb",
+    "test-automation"
+  ],
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.62.1",
-    "jest": "^30.5.0",
-    "playwright": "^1.11.1"
+    "@playwright/test": "^1.62.1"
   }
 }

@@ -94,6 +94,10 @@ function navigateTo(viewName) {
   if (timelineBtn) timelineBtn.classList.toggle('active', viewName === 'timeline');
   if (mypageBtn) mypageBtn.classList.toggle('active', viewName === 'mypage' || viewName === 'personal-info' || viewName === 'shipping-address' || viewName === 'add-address');
 
+  if (viewName === 'add-address') {
+    clearAddressError();
+  }
+
   updatePOMInspectorHUD();
 }
 
@@ -101,15 +105,20 @@ function navigateTo(viewName) {
 function handleSearch(query) {
   const lowerQuery = query.toLowerCase().trim();
   const container = document.getElementById('itemsContainer');
-  
+  const emptyState = document.getElementById('searchEmptyState');
+
   if (!container) return;
 
-  const filtered = state.products.filter(p => 
+  const filtered = state.products.filter(p =>
     p.name.toLowerCase().includes(lowerQuery) || p.desc.toLowerCase().includes(lowerQuery)
   );
 
-  container.innerHTML = filtered.map((item, idx) => `
-    <div class="item-card item" id="items" onclick="openItemDetails(${item.id})">
+  if (emptyState) {
+    emptyState.classList.toggle('hidden', filtered.length > 0);
+  }
+
+  container.innerHTML = filtered.map((item) => `
+    <div class="item-card item" id="item-card-${item.id}" data-testid="item-card" onclick="openItemDetails(${item.id})">
       <div class="item-icon">${item.icon}</div>
       <div class="item-content">
         <span class="item-category">${item.category}</span>
@@ -155,20 +164,50 @@ function confirmPurchase() {
   closeItemDetails();
 }
 
-// Address Management
+// Address Management (DOM APIs prevent XSS injection)
 function renderAddresses() {
   const list = document.getElementById('shippingAddressList');
   if (!list) return;
 
-  list.innerHTML = state.addresses.map((addr, idx) => `
-    <div class="address-card address-item" id="shippingAddress">
-      <div class="address-badge">${idx === 0 ? 'Default Delivery' : 'Saved Address'}</div>
-      <div class="address-text">
-        <strong>${addr.firstName} ${addr.lastName}</strong><br>
-        ${addr.address}
-      </div>
-    </div>
-  `).join('');
+  list.replaceChildren();
+
+  state.addresses.forEach((addr, idx) => {
+    const card = document.createElement('div');
+    card.className = 'address-card address-item';
+    card.id = `address-card-${idx}`;
+    card.setAttribute('data-testid', 'address-card');
+
+    const badge = document.createElement('div');
+    badge.className = 'address-badge';
+    badge.textContent = idx === 0 ? 'Default Delivery' : 'Saved Address';
+
+    const textWrapper = document.createElement('div');
+    textWrapper.className = 'address-text';
+
+    const nameEl = document.createElement('strong');
+    nameEl.textContent = `${addr.firstName} ${addr.lastName}`;
+
+    const lineBreak = document.createElement('br');
+    const addrNode = document.createTextNode(addr.address);
+
+    textWrapper.append(nameEl, lineBreak, addrNode);
+    card.append(badge, textWrapper);
+    list.append(card);
+  });
+}
+
+function showAddressError(message) {
+  const errorEl = document.getElementById('addressFormError');
+  if (!errorEl) return;
+  errorEl.textContent = message;
+  errorEl.classList.remove('hidden');
+}
+
+function clearAddressError() {
+  const errorEl = document.getElementById('addressFormError');
+  if (!errorEl) return;
+  errorEl.textContent = '';
+  errorEl.classList.add('hidden');
 }
 
 function submitNewAddress(event) {
@@ -178,7 +217,20 @@ function submitNewAddress(event) {
   const lastName = document.getElementById('lastName').value.trim();
   const address = document.getElementById('address').value.trim();
 
-  if (!firstName || !lastName || !address) return;
+  if (!firstName) {
+    showAddressError('First Name is required.');
+    return;
+  }
+  if (!lastName) {
+    showAddressError('Last Name is required.');
+    return;
+  }
+  if (!address) {
+    showAddressError('Street & Address Details is required.');
+    return;
+  }
+
+  clearAddressError();
 
   // Add new address to state
   state.addresses.push({ firstName, lastName, address });
@@ -188,7 +240,7 @@ function submitNewAddress(event) {
   document.getElementById('addressForm').reset();
   showToast('New shipping address saved successfully!');
 
-  // Navigate back to My Page as expected in newAddress.test.js
+  // Navigate back to My Page
   navigateTo('mypage');
 }
 

@@ -5,19 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nexus Shop & Account Portal — Playwright Automation Target</title>
   <meta name="description" content="A modern sample website precisely matched with the user's Playwright POM test automation suite.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body id="app-body">
   <div class="layout-container">
     <!-- Top Global Navbar -->
     <header class="navbar">
-      <div class="brand" onclick="navigateTo('timeline')">
+      <button type="button" class="brand" onclick="navigateTo('timeline')" aria-label="Nexus Shop Home">
         <div class="brand-badge">⚡</div>
         <div class="brand-title">Nexus<span>Shop</span></div>
-      </div>
+      </button>
 
       <!-- Quick Nav matched with Playwright POM -->
       <nav class="nav-links">
@@ -56,14 +53,14 @@
           
           <div class="search-wrapper">
             <!-- POM Selector: input[type="search"], input[placeholder*="Search"] and #search -->
-            <input type="search" id="search" class="input-search" placeholder="Search for items (e.g. MacBook)..." oninput="handleSearch(this.value)" onkeydown="handleSearchKey(event)">
+            <input type="search" id="search" class="input-search" aria-label="Search items" placeholder="Search for items (e.g. MacBook)..." oninput="handleSearch(this.value)" onkeydown="handleSearchKey(event)">
           </div>
         </div>
 
-        <!-- Products Grid with POM Selector: #items, .item-title, h2.title -->
+        <!-- Products Grid -->
         <div class="items-grid" id="itemsContainer">
           <!-- Item 0 -->
-          <div class="item-card item" id="items" onclick="openItemDetails(0)">
+          <div class="item-card item" id="item-card-0" data-testid="item-card" onclick="openItemDetails(0)">
             <div class="item-icon">🎧</div>
             <div class="item-content">
               <span class="item-category">Audio</span>
@@ -77,7 +74,7 @@
           </div>
 
           <!-- Item 1 -->
-          <div class="item-card item" id="items" onclick="openItemDetails(1)">
+          <div class="item-card item" id="item-card-1" data-testid="item-card" onclick="openItemDetails(1)">
             <div class="item-icon">📱</div>
             <div class="item-content">
               <span class="item-category">Phones</span>
@@ -91,7 +88,7 @@
           </div>
 
           <!-- Item 2 (MacBook Pro) -->
-          <div class="item-card item" id="items" onclick="openItemDetails(2)">
+          <div class="item-card item" id="item-card-2" data-testid="item-card" onclick="openItemDetails(2)">
             <div class="item-icon">💻</div>
             <div class="item-content">
               <span class="item-category">Laptops</span>
@@ -105,7 +102,7 @@
           </div>
 
           <!-- Item 3 -->
-          <div class="item-card item" id="items" onclick="openItemDetails(3)">
+          <div class="item-card item" id="item-card-3" data-testid="item-card" onclick="openItemDetails(3)">
             <div class="item-icon">⌚</div>
             <div class="item-content">
               <span class="item-category">Wearables</span>
@@ -119,18 +116,19 @@
           </div>
         </div>
 
+        <p id="searchEmptyState" class="empty-state hidden" role="status">No items found matching your search.</p>
+
         <!-- Item Details Drawer / Modal -->
-        <div id="itemDetailsModal" class="modal-backdrop hidden">
+        <div id="itemDetailsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemTitle">
           <div class="modal-box">
             <div class="modal-head">
               <span class="badge-tag">Product Details</span>
-              <button class="close-x" onclick="closeItemDetails()">&times;</button>
+              <button type="button" class="close-x" aria-label="Close product details" onclick="closeItemDetails()">&times;</button>
             </div>
             <div class="modal-body">
               <div class="detail-icon" id="detailIcon">💻</div>
-              <!-- POM Selector: #itemTitle, .item-title, h2.title -->
               <h2 id="itemTitle" class="item-detail-title item-title title">Apple MacBook Pro 16" M3 Max</h2>
-              <p id="detailDesc" class="item-detail-desc">
+              <p id="detailDesc" data-testid="detail-desc" class="item-detail-desc">
                 High-performance laptop featuring Apple Silicon M3 Max processor, ideal for software engineering and automated browser test workflows.
               </p>
               <div class="detail-specs">
@@ -140,9 +138,8 @@
               </div>
             </div>
             <div class="modal-foot">
-              <div class="price-tag" id="detailPrice">$2,499.00</div>
-              <!-- POM Selector: #purchaseBtn -->
-              <button id="purchaseBtn" class="btn btn-primary" onclick="confirmPurchase()">
+              <div class="price-tag" id="detailPrice" data-testid="detail-price">$2,499.00</div>
+              <button type="button" id="purchaseBtn" class="btn btn-primary" onclick="confirmPurchase()">
                 Purchase Now
               </button>
             </div>
@@ -164,8 +161,8 @@
           <div class="profile-card user-summary">
             <div class="avatar">👨‍💻</div>
             <div class="avatar-info">
-              <h2>Shawon Rahman</h2>
-              <p>QA Automation Architect</p>
+              <h2>Jordan Taylor</h2>
+              <p>QA Automation Engineer</p>
               <span class="status-pill active">Verified Account</span>
             </div>
           </div>
@@ -198,15 +195,15 @@
         <div class="content-card max-600">
           <div class="info-row">
             <label>Full Name</label>
-            <div class="info-val">Shawon Rahman</div>
+            <div class="info-val">Jordan Taylor</div>
           </div>
           <div class="info-row">
             <label>Email Address</label>
-            <div class="info-val">shawon@playwright-qa.com</div>
+            <div class="info-val">qa-user@example.test</div>
           </div>
           <div class="info-row">
             <label>Phone</label>
-            <div class="info-val">+1 (555) 019-2834</div>
+            <div class="info-val">+1 (555) 010-0100</div>
           </div>
 
           <div class="card-separator"></div>
@@ -235,10 +232,10 @@
           </button>
         </div>
 
-        <!-- Addresses List Container (Cards with class="address-item" and id="shippingAddress") -->
+        <!-- Addresses List Container -->
         <div class="address-grid" id="shippingAddressList">
           <!-- Sample existing address -->
-          <div class="address-card address-item" id="shippingAddress">
+          <div class="address-card address-item" id="address-card-0" data-testid="address-card">
             <div class="address-badge">Default Delivery</div>
             <div class="address-text">
               <strong>Alex Mercer</strong><br>
@@ -260,28 +257,24 @@
         </div>
 
         <div class="content-card max-600">
-          <div class="addresses-header" style="display:none;">Addresses</div>
+          <form id="addressForm" onsubmit="submitNewAddress(event)" novalidate>
+            <div id="addressFormError" class="form-error hidden" role="alert"></div>
 
-          <form id="addressForm" onsubmit="submitNewAddress(event)">
             <div class="form-group">
               <label for="firstName">First Name</label>
-              <!-- POM Selector: input[name="firstname"] and #firstName -->
-              <input type="text" id="firstName" name="firstname" class="form-control" placeholder="e.g. test" required>
+              <input type="text" id="firstName" name="firstname" class="form-control" placeholder="e.g. Ada" required oninput="clearAddressError()">
             </div>
 
             <div class="form-group">
               <label for="lastName">Last Name</label>
-              <!-- POM Selector: input[name="lastname"] and #lastName -->
-              <input type="text" id="lastName" name="lastname" class="form-control" placeholder="e.g. lastname" required>
+              <input type="text" id="lastName" name="lastname" class="form-control" placeholder="e.g. Lovelace" required oninput="clearAddressError()">
             </div>
 
             <div class="form-group">
-              <label for="address">Street & Address Details</label>
-              <!-- POM Selector: textarea[name="address"], #address -->
-              <textarea id="address" name="address" class="form-control" rows="3" placeholder="e.g. address details, 123 Tech Blvd" required></textarea>
+              <label for="address">Street &amp; Address Details</label>
+              <textarea id="address" name="address" class="form-control" rows="3" placeholder="e.g. 123 Tech Blvd, Austin, TX" required oninput="clearAddressError()"></textarea>
             </div>
 
-            <!-- POM Selector: button:has-text("Save") and #submit -->
             <button type="submit" id="submit" class="btn btn-primary btn-block">
               Save Address
             </button>
@@ -292,10 +285,10 @@
     </main>
 
     <!-- Interactive POM Inspector HUD -->
-    <aside id="pomInspectorDrawer" class="pom-drawer hidden">
+    <aside id="pomInspectorDrawer" class="pom-drawer hidden" aria-label="Active POM Inspector">
       <div class="pom-drawer-head">
         <h3>🔍 Active POM Inspector</h3>
-        <button class="close-x" onclick="toggleTestInspector()">&times;</button>
+        <button type="button" class="close-x" aria-label="Close POM inspector" onclick="toggleTestInspector()">&times;</button>
       </div>
       <div class="pom-drawer-body">
         <div class="inspector-item">
@@ -329,7 +322,7 @@ button:has-text("Save")</pre>
     </aside>
 
     <!-- Toast Notification Hub -->
-    <div id="toastNotification" class="toast hidden"></div>
+    <div id="toastNotification" class="toast hidden" role="status" aria-live="polite" aria-label="Notification"></div>
   </div>
 
   <script src="app.js"></script>

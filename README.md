@@ -1,96 +1,102 @@
 # Playwright-Pom
-# ⚡ Playwright Page Object Model (POM) Test Automation Suite
-A robust end-to-end test automation framework built with **Playwright** and JavaScript, implementing the **Page Object Model (POM)** design pattern.
----
-## 📋 Table of Contents
-- [Architecture & Tech Stack](#-architecture--tech-stack)
-- [Project Structure](#-project-structure)
-- [Prerequisites](#-prerequisites)
-- [Installation & Setup](#-installation--setup)
-- [Running the Application & Tests](#-running-the-application--tests)
-- [Test Scenarios Covered](#-test-scenarios-covered)
-- [Test Reports](#-test-reports)
+
+End-to-end Playwright Page Object Model (POM) test automation suite in **JavaScript**, structured around Playwright official best practices and **ISTQB** standards (`CTAL-TAE v2.0`, `CTFL v4.0.1`, `CTAL-TA v4.0`).
+
 ---
 
-## 🛠 Architecture & Tech Stack
-* **Framework:** [Playwright Test](https://playwright.dev/)
-* **Design Pattern:** Page Object Model (POM)
-* **Language:** JavaScript (Node.js)
-* **Target Application:** Nexus Shop & Account Management Portal (`http://localhost:3000`)
----
-## 📁 Project Structure
+## Architecture (3-Layer ISTQB TAF)
+
 ```text
 Playwright-Pom/
-├── pages/                      # Page Object Classes
-│   ├── Base.page.js            # Base page with shared navigation & helper methods
-│   ├── Timeline.page.js        # Timeline & search locators/actions
-│   ├── ItemDetails.page.js     # Product details & purchase verification
-│   ├── MyPage.page.js          # User account overview & navigation
-│   ├── PersonalInfo.page.js    # Personal information page
-│   ├── ShippingAddress.page.js # Saved addresses list & actions
-│   └── AddAddress.page.js      # Add new shipping address form
-├── specs/                      # Test Specifications
-│   ├── search.test.js          # Product search and item detail assertions
-│   └── newAddress.test.js      # Full E2E user flow (Address creation & verification)
-├── package.json                # Dependencies and scripts
-└── .gitignore                  # Git ignore rules
-⚙️ Prerequisites
-Node.js: v18.0.0 or higher (Download Node.js)
-Git: Installed on your system
-🚀 Installation & Setup
-Clone the repository:
+├── playwright.config.js           # Unified config (webServer, baseURL, artifacts, Chromium/Firefox/WebKit)
+├── tests/                         # Layer 1 — Test scripts & suite annotations
+│   ├── search.spec.js             # EP/BVA search, item details modal, close & purchase flows
+│   ├── address.spec.js            # Isolated E2E address flow, valid BVA/XSS, single-invalid-input EP
+│   └── navigation.spec.js         # SPA deep-link state transitions, navbar return & inspector HUD
+├── fixtures/                      # Layer 2 — Shared Playwright test.extend POM fixtures
+│   └── pages.fixture.js
+├── helpers/
+│   ├── pages/                     # Layer 2 — Page Object Models (user-facing locators, single responsibility)
+│   │   ├── Base.page.js
+│   │   ├── Timeline.page.js
+│   │   ├── ItemDetails.page.js
+│   │   ├── MyPage.page.js
+│   │   ├── PersonalInfo.page.js
+│   │   ├── ShippingAddress.page.js
+│   │   └── AddAddress.page.js
+│   ├── data/                      # Layer 2 — Traceable synthetic datasets (EP, BVA, state transitions)
+│   │   ├── search.data.js
+│   │   ├── address.data.js
+│   │   └── navigation.data.js
+│   └── core/                      # Layer 3 — SUT-independent core utilities
+│       ├── env.js
+│       └── url-builder.js
+├── scripts/
+│   └── check-syntax.js            # Static JS syntax + 3-layer dependency & anti-pattern guard
+├── sample-automation-website/     # Local Nexus Shop SPA sandbox (auto-started via webServer)
+└── .github/workflows/
+    └── playwright.yml             # CI quality gate (syntax/layer check + cross-browser suite)
+```
 
-bash
-git clone https://github.com/shawon-barua/Playwright-Pom.git
-cd Playwright-Pom
-Install project dependencies:
+**Dependency rule:** `tests/` → `fixtures/` + `helpers/{pages,data}/` → `helpers/core/`. Enforced automatically by `npm run lint:syntax`.
 
-bash
+---
+
+## Prerequisites
+
+- **Node.js:** v18.0.0 or higher (v20+ recommended)
+- **Playwright browsers:** Chromium, Firefox, WebKit
+
+---
+
+## Installation & Setup
+
+```bash
 npm install
-Install Playwright browser binaries:
+npx playwright install
+```
 
-bash
-npx playwright install chromium
-🏃 Running the Application & Tests
-Step 1: Start the Target Web Application
-Make sure the target application server is running on http://localhost:3000:
+Copy `.env.example` to `.env` if you need custom ports or output paths (all defaults work out of the box).
 
-bash
-node server.js
-(Leave this terminal running in the background).
+---
 
-Step 2: Execute the Playwright Tests
-Open a second terminal window in your project root and choose how you want to run the tests:
+## Running Tests
 
-1. Run all tests (Headless mode)
-bash
-npx playwright test
-2. Run with Playwright Interactive UI Mode (Recommended)
-bash
-npx playwright test --ui
-3. Run in Headed Browser Mode (Watch browser interactions)
-bash
-npx playwright test --headed
-4. Run a specific test file
-bash
-# Run only the Search tests
-npx playwright test specs/search.test.js
-# Run only the Address E2E tests
-npx playwright test specs/newAddress.test.js
-🧪 Test Scenarios Covered
-🔍 1. Product Search & Catalog (search.test.js)
-Search for MacBook: Verifies timeline header visibility, types into search box, and asserts input value.
-Item Title Check: Clicks the search result, verifies purchase button visibility, and asserts the title contains "MacBook".
-📦 2. Account Profile & Address Management (newAddress.test.js)
-Navigation: Traverses from Timeline → My Page → Personal Information → Shipping Address.
-Add Shipping Address: Opens address creation modal, validates "Add Details" header.
-Form Submission: Fills First Name, Last Name, and Address fields, and submits the form.
-Verification: Asserts redirection to My Page and verifies the new address appears in the saved addresses list using regular expression matching.
-📊 Test Reports
-After running the tests, view the comprehensive HTML test report:
+`playwright.config.js` automatically starts the local sandbox server (`sample-automation-website/server.js`) and waits for `/health` (`200 OK`) before running tests — no second terminal required.
 
-bash
-npx playwright show-report
-👤 Author
-Shawon — QA Automation Architect
+```bash
+# Run static syntax + ISTQB 3-layer dependency check
+npm run lint:syntax
 
+# Run full cross-browser suite (Chromium, Firefox, WebKit)
+npm test
+
+# Run Chromium only
+npm run test:chromium
+
+# Run smoke subset
+npm run test:smoke
+
+# Run headed or interactive UI mode
+npm run test:headed
+npm run test:ui
+
+# Open HTML report
+npm run report
+```
+
+> **Windows / OneDrive note:** If the repository lives inside a OneDrive-synced folder and Playwright reports `EPERM: operation not permitted, rmdir '...\\test-results'`, set `PW_OUTPUT_DIR` to a non-synced folder (e.g. `$env:PW_OUTPUT_DIR = "$env:TEMP\\pw-results"; npm test`).
+
+---
+
+## ISTQB Test Coverage Summary
+
+- **Product Search & Catalog (`tests/search.spec.js`):**
+  - Equivalence Partitioning (`EP-SRCH-01..05`, `EP-SRCH-INV-01`) and Boundary Value Analysis (`BVA-SRCH-01`, 0-char empty query).
+  - Modal oracle checks scoped to `#itemDetailsModal` across all 4 catalog items (`ST-DETAIL-CAT-01..04`), modal close (`ST-MODAL-01`), and purchase toast flow (`ST-MODAL-02`).
+- **Shipping Address Management (`tests/address.spec.js`):**
+  - Isolated full E2E journey using `test.step(...)` (`E2E-ADDR-01`).
+  - Valid EP, 1-char minimum BVA (`BVA-ADDR-01`), whitespace trimming (`EP-ADDR-02`), and XSS HTML-escaping verification (`SEC-ADDR-01`).
+  - Single-invalid-input EP (`EP-ADDR-INV-01..06`): tests empty and whitespace-only values for each field independently while keeping all other fields valid to prevent defect masking.
+- **Navigation & HUD (`tests/navigation.spec.js`):**
+  - Deep-link route state transitions including unknown-route fallback (`ST-NAV-01..06`), navbar/brand return navigation (`ST-NAV-07`), and POM Inspector drawer toggle (`ST-HUD-01`).
